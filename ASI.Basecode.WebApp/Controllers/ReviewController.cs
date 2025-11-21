@@ -86,7 +86,7 @@ namespace ASI.Basecode.WebApp.Controllers
                     // Add model error if business logic fails
                     TempData["ErrorMessage"] = $"Error adding review: {ex.Message}";
                     _logger.LogError(ex, "Error adding review.");
-                    return RedirectToAction("Index", "Book");
+                    return RedirectToPage("Index", "Book");
                 }
             }
 
