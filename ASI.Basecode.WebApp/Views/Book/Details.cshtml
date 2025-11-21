@@ -379,21 +379,60 @@
     /* Rating Validation Styles */
     .rating-warning {
         border: 2px solid #dc3545 !important;
-        padding: 10px !important;
-        border-radius: 4px !important;
+        padding: 15px !important;
+        border-radius: 8px !important;
         background-color: #f8d7da !important;
+        box-shadow: 0 2px 8px rgba(220, 53, 69, 0.2) !important;
     }
 
     .rating-error-message {
         color: #dc3545;
         font-size: 0.875rem;
         display: block;
-        margin-top: 5px;
+        margin-top: 8px;
+        font-weight: 600;
+        padding: 8px 12px;
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 6px;
+        animation: shake 0.5s ease-in-out;
     }
 
     .rating-required::after {
         content: " *";
         color: #EF4444;
+    }
+
+    @@keyframes shake {
+        0%, 100% {
+            transform: translateX(0);
+        }
+
+        25% {
+            transform: translateX(-5px);
+        }
+
+        75% {
+            transform: translateX(5px);
+        }
+    }
+
+    .rating-highlight {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+        }
     }
 
     @@media (max-width: 768px) {
@@ -618,7 +657,10 @@
                                 <input type="radio" id="star1" name="Rating" value="1" />
                                 <label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
                             </div>
-                            <span id="ratingError" class="rating-error-message" style="display: none;">Please select a rating before submitting your review.</span>
+                            <span id="ratingError" class="rating-error-message" style="display: none;">
+                                <i class="fa-solid fa-exclamation-triangle me-2"></i>
+                                Please select a rating before submitting your review.
+                            </span>
                         </div>
                         <div class="kozy-form-group">
                             <label class="kozy-form-label">Comment</label>
@@ -778,33 +820,38 @@
 
             ratingError.style.display = 'none';
             ratingStars.classList.remove('rating-warning');
+            ratingStars.classList.remove('rating-highlight');
         }
 
-        // Add form validation for review submission
+        function showRatingError() {
+            const ratingError = document.getElementById('ratingError');
+            const ratingStars = document.getElementById('ratingStars');
+
+            // Show error message
+            ratingError.style.display = 'block';
+
+            // Add visual feedback to rating stars
+            ratingStars.classList.add('rating-warning');
+            ratingStars.classList.add('rating-highlight');
+
+            // Scroll to rating section
+            ratingStars.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        // Enhanced form validation for review submission
         document.addEventListener('DOMContentLoaded', function() {
             const reviewForm = document.getElementById('reviewSubmitForm');
 
             if (reviewForm) {
                 reviewForm.addEventListener('submit', function(e) {
                     const ratingSelected = document.querySelector('input[name="Rating"]:checked');
-                    const ratingError = document.getElementById('ratingError');
-                    const ratingStars = document.getElementById('ratingStars');
 
                     if (!ratingSelected) {
                         e.preventDefault(); // Prevent form submission
-
-                        // Show warning message
-                        ratingError.style.display = 'block';
-
-                        // Add visual feedback to rating stars
-                        ratingStars.classList.add('rating-warning');
-
-                        // Scroll to rating section
-                        ratingStars.scrollIntoView({
-                            behavior: 'smooth',
-                            block: 'center'
-                        });
-
+                        showRatingError();
                         return false;
                     }
                 });
@@ -812,11 +859,14 @@
                 // Hide error when user selects a rating
                 document.querySelectorAll('input[name="Rating"]').forEach(radio => {
                     radio.addEventListener('change', function() {
-                        const ratingError = document.getElementById('ratingError');
-                        const ratingStars = document.getElementById('ratingStars');
+                        resetReviewFormValidation();
+                    });
+                });
 
-                        ratingError.style.display = 'none';
-                        ratingStars.classList.remove('rating-warning');
+                // Also hide error when user clicks on any star label
+                document.querySelectorAll('.star-rating label').forEach(label => {
+                    label.addEventListener('click', function() {
+                        resetReviewFormValidation();
                     });
                 });
             }
@@ -825,20 +875,20 @@
         // Show notification toast if TempData has messages
         @if (TempData["SuccessMessage"] != null)
         {
-                <text>
-                if (typeof showNotificationToast !== 'undefined') {
-                    showNotificationToast('success', '@TempData["SuccessMessage"]');
-                }
-                </text>
+                    <text>
+                    if (typeof showNotificationToast !== 'undefined') {
+                        showNotificationToast('success', '@TempData["SuccessMessage"]');
+                    }
+                    </text>
         }
 
         @if (TempData["ErrorMessage"] != null)
         {
-                <text>
-                if (typeof showNotificationToast !== 'undefined') {
-                    showNotificationToast('error', '@TempData["ErrorMessage"]');
-                }
-                </text>
+                    <text>
+                    if (typeof showNotificationToast !== 'undefined') {
+                        showNotificationToast('error', '@TempData["ErrorMessage"]');
+                    }
+                    </text>
         }
     </script>
 }
